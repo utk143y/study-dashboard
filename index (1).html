@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Study dashboard</title><link rel="manifest" href="manifest.json"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#121212">
+<style>
+:root{--ac:#1ed760;--bg:#121212;--card:#1f1f1f;--fg:#fff;--mut:#b3b3b3}[data-light]{--bg:#f6f6f6;--card:#fff;--fg:#121212;--mut:#555}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 14px;background:linear-gradient(var(--head),var(--bg))}
+main{max-width:900px;margin:auto;padding:0 16px 100px;animation:in .3s}@keyframes in{from{opacity:0;transform:translateY(16px)}}
+button,input{font:inherit}button{border:0;cursor:pointer;color:inherit;background:var(--card);border-radius:24px;padding:10px 16px;transition:transform .15s}button:active,a:active,label:active{transform:scale(.94)}
+a{color:inherit;text-decoration:none;transition:transform .15s}.on{background:var(--ac);color:#000;font-weight:700}
+.av{width:44px;height:44px;border-radius:50%;padding:0;font-size:22px;background:var(--card);display:grid;place-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{display:block;border-radius:12px;padding:14px;min-height:110px;color:#fff;background:linear-gradient(135deg,hsl(var(--h) 65% 42%),hsl(calc(var(--h) + 40) 65% 26%))}
+.row{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:10px;padding:12px;margin:8px 0}.row span{flex:1}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--ac)}.field{width:100%;padding:12px;border-radius:8px;border:1px solid #777;background:var(--card);color:var(--fg);margin:6px 0}
+small{color:var(--mut)}.tile small{color:#fff}.bar{height:6px;background:#8885;border-radius:3px;margin-top:8px}.bar i{display:block;height:100%;background:var(--ac);border-radius:3px;animation:g .8s}@keyframes g{from{width:0}}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:var(--bg);border-top:1px solid #8883;padding:8px 4px calc(env(safe-area-inset-bottom,0px) + 8px)}nav a{text-align:center;color:var(--mut);padding:4px 12px;font-size:20px}nav a small{display:block;font-size:12px}nav a.sel,nav a.sel small{color:var(--ac)}
+.pie{width:180px;height:180px;border-radius:50%;margin:12px auto;animation:spin .8s}@keyframes spin{from{transform:rotate(-180deg) scale(.4)}}
+#load{position:fixed;inset:0;background:#121212;color:#fff;display:flex;gap:6px;align-items:center;justify-content:center;z-index:9}#load i{width:8px;height:50px;background:#1ed760;border-radius:4px;animation:eq .7s infinite alternate}@keyframes eq{to{height:12px}}
+.dot{position:fixed;width:9px;height:9px;pointer-events:none;animation:pop .8s forwards}@keyframes pop{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--mut:#333}*{animation:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}nav,header,button{display:none!important}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style></head><body><div id="load"><i></i><i style="animation-delay:.2s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.1s"></i></div>
+<header></header><main></main><nav></nav><script>
+const E=`OC: Unit 1|MPMC: 8085 basics|COI: part 1
+OC: Unit 2|MPMC: 8085 programming, interrupts|COI: part 2
+OC: Unit 3|MPMC: 8086, peripheral ICs|IC: practice
+OC: Unit 4|MPMC: 8051 basics|COI: part 3
+OC: Unit 5|MPMC: 8051 assembly, interfacing|COI: short notes
+COI: full revision|COI: past papers|IC: practice
+EXAM: COI|Rest|IC: formulas
+IC: numericals|IC: derivations|IC: past papers
+EXAM: Integrated Circuits|Rest|OC: quick recall
+OC: revise Units 1–3|OC: revise Units 4–5|MPMC: programs
+OC: past papers|OC: weak topics|OC: formula sheet
+EXAM: Optical Comm|Rest|MPMC: 8085 recall
+MPMC: 8085 + 8086|MPMC: 8051|MPMC: past papers
+EXAM: Microprocessor|Rest|DSP: formulas
+DSP: Units 1–2 practice|DSP: Unit 3 practice|DSP: Unit 4 practice
+DSP: Unit 5 practice|DSP: past papers|DSP: formula sheet
+EXAM: DSP|Rest|VLSI: skim notes
+VLSI: Units 1–2|VLSI: Unit 3|VLSI: Units 4–5
+VLSI: past papers|VLSI: weak topics|VLSI: quick revision
+EXAM: VLSI|Done!|
+GATE Maths: linear algebra|Networks: basics, theorems|Aptitude + PYQs
+Maths: calculus|Networks: transients|Aptitude + PYQs
+Maths: differential eqns|Networks: AC, resonance|Aptitude + PYQs
+Maths: probability|Networks: two-port, PYQs|Aptitude + PYQs
+Signals: LTI, convolution|Signals: Fourier|Aptitude + PYQs
+Signals: Laplace, Z|Signals: sampling, DFT, PYQs|Aptitude + PYQs
+Digital: Boolean, combinational|Digital: sequential|Aptitude + PYQs
+Digital: converters, memory|Digital: PYQs|Maths PYQs
+Analog: diode circuits|Analog: BJT, MOSFET amps|Aptitude + PYQs
+Analog: op-amps|Analog: PYQs|Networks recall
+Devices: semiconductors|Devices: PN junction|Aptitude + PYQs
+Devices: BJT, MOSFET|Devices: PYQs|Signals recall
+Control: block diagrams, time response|Control: stability, root locus|Aptitude + PYQs
+Control: Bode, Nyquist|Control: state space|Digital recall
+Control: PYQs|Weak topics so far|Formula sheets
+Comms: AM, FM|Comms: digital modulation|Aptitude + PYQs
+Comms: random signals, PYQs|EMT: transmission lines|Maths recall
+EMT: waves, Maxwell|EMT: PYQs|Formula sheets
+Full mock 1|Review mistakes|Weak topics
+Full mock 2|Review mistakes|Weak topics
+Full mock 3|Review mistakes|Formula sheets
+Full mock 4|Review mistakes|Aptitude
+Full mock 5|Review mistakes|Formula sheets
+Formula revision|Mistake notebook|Rest, sleep early
+EXAM: GATE ECE|Check admit card for session|`.split("\n").map(l=>l.split("|")),T=["9 am – 1 pm","2 – 5 pm","5:15 – 8 pm"],$=s=>document.querySelector(s);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let done=get("ticks",{}),me=get("profile",null),set=get("settings",{}),mode=get("mode","End Sem");
+const G=["Maths","Networks","Signals","Digital","Analog","Devices","Control","Comms","EMT","Aptitude","Mocks & revision"],S=["COI","IC","OC","MPMC","DSP","VLSI"];
+const all=E.flatMap((r,i)=>r.map((x,j)=>({x,i,j,k:i+"-"+j,m:i<20?"End Sem":"GATE",s:i<20?S.find(s=>x.startsWith(s+":")):G.find(g=>x.replace("GATE ","").startsWith(g))||G[10],d:new Date(2026,11,31+i)}))).filter(t=>t.x&&!/^(EXAM|Rest|Done|Check)/.test(t.x));
+const mine=()=>all.filter(t=>t.m==mode),subs=()=>(mode=="GATE"?G:S),of=s=>mine().filter(t=>t.s==s),n=a=>a.filter(t=>done[t.k]).length,pct=a=>a.length?Math.round(n(a)*100/a.length):0,hue=s=>(subs().indexOf(s)*47+140)%360;
+const fmt=d=>d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"}),esc=s=>String(s).replace(/[<>&"]/g,c=>"&#"+c.charCodeAt(0)+";"),bar=p=>`<div class="bar"><i style="width:${p}%"></i></div>`;
+const row=t=>`<div class="row"><input type="checkbox" aria-label="Done" data-k="${t.k}" ${done[t.k]?"checked":""}><a href="#block/${t.k}" style="flex:1">${t.x}<br><small>${fmt(t.d)}, ${T[t.j]}</small></a><b>›</b></div>`;
+const tile=s=>`<a class="tile" style="--h:${hue(s)}" href="#sub/${subs().indexOf(s)}"><b>${s}</b><br><small>${n(of(s))}/${of(s).length} done</small>${bar(pct(of(s)))}</a>`;
+const V={
+home(){const now=new Date().setHours(0,0,0,0),next=mine().filter(t=>t.d>=now&&!done[t.k]).slice(0,3),x=new Date(2026,11,31+E.findIndex((r,i)=>r[0].startsWith("EXAM")&&(mode=="GATE")==(i>19)&&new Date(2026,11,31+i)>=now));return `<div class="tile" style="--h:${mode=="GATE"?265:145}"><h2>${mode}: ${pct(mine())}% done</h2>Next exam: ${x>=now?fmt(x):"none left"}${bar(pct(mine()))}</div><h2>Up next</h2>${next.map(row).join("")||"<p>All done.</p>"}<h2>Subjects</h2><div class="grid">${subs().map(tile).join("")}</div>`},
+plan(){return `<h2>${mode} plan</h2>`+mine().map(row).join("")},
+sub(a){const s=subs()[a]||subs()[0];return `<div class="tile" style="--h:${hue(s)}"><h1>${s}</h1>${pct(of(s))}% done</div>${of(s).map(row).join("")}`},
+block(k){const t=all.find(t=>t.k==k);return t?`<div class="tile" style="--h:200"><small>${fmt(t.d)}, ${T[t.j]}</small><h1>${t.x}</h1></div><label class="row"><span>Mark as done</span><input type="checkbox" data-k="${k}" ${done[k]?"checked":""}></label><textarea class="field" rows="7" data-note="${k}" placeholder="Your notes for this block">${esc(get("note"+k,""))}</textarea><button onclick="history.back()">Back</button>`:""},
+progress(){let a=0;const total=n(mine())||1,stops=subs().map(s=>{const b=a;a+=n(of(s))*100/total;return `hsl(${hue(s)} 70% 50%) ${b}% ${a}%`}).join();return `<h2>${mode} progress report</h2><p>${me?esc(me.name)+", ":""}${fmt(new Date())}: ${n(mine())} of ${mine().length} blocks done</p><h3>Completion</h3><div class="pie" style="background:conic-gradient(var(--ac) ${pct(mine())}%,#8885 0)"></div><p style="text-align:center">${pct(mine())}% done, ${100-pct(mine())}% left</p><h3>Where your finished blocks went</h3><div class="pie" style="background:${n(mine())?`conic-gradient(${stops})`:"#8885"}"></div><h3>Subject graph</h3>${subs().map(s=>`<div class="row"><i style="width:12px;height:12px;background:hsl(${hue(s)} 70% 50%)"></i><span>${s}${bar(pct(of(s)))}</span><b>${pct(of(s))}%</b></div>`).join("")}<button class="on" onclick="print()">Print or save as PDF</button>`},
+user(){return `<h2>Your ID</h2><div class="tile" style="--h:300"><div style="font-size:48px">${me.icon||"🎓"}</div><h2>${esc(me.name)}</h2>Semester study profile</div><h3>Choose your icon</h3>${["🎓","🚀","🦊","🐼","⚡","🎧"].map(i=>`<button data-icon="${i}" class="${i==me.icon?"on":""}">${i}</button> `).join("")}<p><button data-a="out">Sign out</button></p>`},
+settings(){return `<h2>Settings</h2><label class="row"><span>Light theme</span><input type="checkbox" data-set="light" ${set.light?"checked":""}></label><label class="row"><span>Vibration</span><input type="checkbox" data-set="buzz" ${set.buzz!==false?"checked":""}></label><label class="row"><span>Accent colour</span><input type="color" data-set="color" value="${set.color||"#1ed760"}"></label><button data-a="save">Download backup</button> <label><button data-a="pick">Restore backup</button></label><input type="file" id="f" accept=".json" hidden> <button data-a="reset">Reset progress</button>`},
+login(){return `<h1>${me?"Welcome back":"Create your profile"}</h1><form id="in"><input class="field" name="nm" placeholder="Your name" required maxlength="30" value="${me?esc(me.name):""}"><input class="field" name="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN (optional)"><button class="on">Sign in</button></form><p id="err"></p>`}};
+function draw(){const out=!me||!me.in,[p,a]=out?["login"]:(location.hash.slice(1)||"home").split("/"),R=document.documentElement;R.toggleAttribute("data-light",!!set.light);R.style.setProperty("--ac",set.color||"#1ed760");R.style.setProperty("--head",mode=="GATE"?"#4b2a86":"#14693a");
+$("header").innerHTML=out?"":`<div>${["End Sem","GATE"].map(m=>`<button data-m="${m}" class="${m==mode?"on":""}">${m}</button> `).join("")}</div><a class="av" href="#user" aria-label="Profile">${me.icon||"🎓"}</a>`;
+$("main").innerHTML=(V[p]||V.home)(a);$("nav").innerHTML=out?"":[["home","🏠","Home"],["plan","📅","Plan"],["progress","📊","Progress"],["music","🎵","Music"],["settings","⚙️","Settings"]].map(v=>`<a href="#${v[0]}" class="${p==v[0]?"sel":""}">${v[1]}<small>${v[2]}</small></a>`).join("")}
+function go(){const m=$("main");m.style.animation="none";m.offsetWidth;m.style.animation="";draw();scrollTo(0,0)}
+onhashchange=go;
+onclick=e=>{const t=e.target.closest("button,a,label");if(!t)return;if(set.buzz!==false)navigator.vibrate?.(12);const{m,icon,a}=t.dataset;
+if(m){mode=m;put("mode",m);if(/^#(sub|block)/.test(location.hash))location.hash="home";go()}
+if(icon){me.icon=icon;put("profile",me);draw()}
+if(a=="out"){me.in=false;put("profile",me);go()}
+if(a=="pick")$("#f").click();
+if(a=="save"){const l=document.createElement("a");l.href="data:application/json,"+encodeURIComponent(JSON.stringify(done));l.download="study-backup.json";l.click()}
+if(a=="reset"&&confirm("Erase all ticks?")){done={};put("ticks",done);draw()}};
+onchange=e=>{const t=e.target,{k,set:s,note}=t.dataset;
+if(k){done[k]=t.checked;put("ticks",done);if(t.checked){const r=t.getBoundingClientRect();for(let i=0;i<18;i++){const d=document.createElement("i");d.className="dot";d.style.cssText=`left:${r.x}px;top:${r.y}px;background:hsl(${i*20} 90% 55%);--x:${Math.random()*200-80}px;--y:${Math.random()*180-110}px`;document.body.append(d);setTimeout(()=>d.remove(),800)}}setTimeout(draw,350)}
+else if(note)put("note"+note,t.value);
+else if(s){set[s]=s=="color"?t.value:t.checked;put("settings",set);draw()}
+else if(t.id=="f")t.files[0]?.text().then(x=>{try{done=JSON.parse(x)||{};put("ticks",done);alert("Backup restored.")}catch(e){alert("Not a valid backup.")}})};
+onsubmit=e=>{if(e.target.id!="in")return;e.preventDefault();const f=e.target,nm=f.nm.value.trim(),pin=f.pin.value;if(!nm)return;if(me?.pin&&pin!==me.pin){$("#err").textContent="Wrong PIN.";return}me={...me,name:nm,pin:me?me.pin:pin,in:true};put("profile",me);go()};
+draw();setTimeout(()=>$("#load").remove(),900);
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+<style>
+#player{position:fixed;left:8px;right:8px;margin:auto;max-width:480px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);background:#181818;color:#fff;border-radius:16px;padding:12px;z-index:5;box-shadow:0 4px 24px #000a}
+#player[hidden]{display:none}#player .now{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#player .cover{width:48px;height:48px;flex:0 0 48px;border-radius:9px;background:linear-gradient(135deg,#1ed760,#155b9b);display:grid;place-items:center;font-size:24px}
+#player .meta{min-width:0;flex:1}#player .meta b,#player .meta small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#player .meta small{color:#bbb;margin-top:3px}#player .controls{display:flex;align-items:center;justify-content:space-around;gap:5px}
+#player button{background:#333;color:white;border:0;border-radius:9px;padding:8px 12px}
+#player button.primary{background:var(--ac,#1ed760);color:#101010;font-weight:700}
+#player .seek{display:flex;align-items:center;gap:8px;font-size:11px;color:#bbb}
+#player input[type=range]{flex:1;accent-color:var(--ac,#1ed760);min-width:0}
+body.playing main{padding-bottom:380px}
+.music-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.music-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.music-actions button,.music-row button{border-radius:10px}
+.music-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #8883}
+.music-row .track-main{min-width:0;flex:1;text-align:left;background:transparent;color:inherit;padding:8px}
+.music-row .track-main b,.music-row .track-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.music-row small{color:var(--mut)}
+.music-row .track-icon{width:42px;height:42px;flex:0 0 42px;border-radius:8px;background:linear-gradient(135deg,#1ed760,#2869a7);display:grid;place-items:center}
+.music-note{font-size:13px;color:var(--mut)}
+.yt-frame{position:relative;width:100%;min-height:270px;aspect-ratio:16/9;margin:12px 0;background:#000;border-radius:12px;overflow:hidden}.yt-frame iframe{width:100%;height:100%;min-height:270px;border:0;position:absolute;inset:0}.music-actions{overflow-x:auto;flex-wrap:nowrap}.music-actions button{white-space:nowrap;flex:0 0 auto}.music-row img{background:#333}
+#lyrics{white-space:pre-wrap;line-height:1.65;max-height:300px;overflow:auto;padding:12px;border-radius:10px;background:var(--card)}
+@media print{#player{display:none!important}}
+</style>
+<div id="player" hidden>
+  <div class="now"><div class="cover">♫</div><div class="meta"><b id="nowTitle">Nothing playing</b><small id="nowArtist">Choose a song from your library</small></div><button data-music-action="close" aria-label="Close player">✕</button></div>
+  <div class="seek"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="duration">0:00</span></div>
+  <div class="controls"><button data-music-action="shuffle" aria-label="Shuffle">🔀</button><button data-music-action="prev" aria-label="Previous">⏮</button><button class="primary" id="playPause" data-music-action="toggle" aria-label="Play or pause">▶</button><button data-music-action="next" aria-label="Next">⏭</button><button data-music-action="repeat" aria-label="Repeat">🔁</button></div>
+  <audio id="audio" preload="metadata"></audio>
+</div>
+<script>
+const musicDBName="study-music-library-v1";
+let musicDB=null,musicTracks=[],musicCurrent=null,musicShuffle=false,musicRepeat=false,musicLyrics="";
+let musicView="online",musicQuery="",musicOnline=[],musicStations=[],musicNotice="",musicBusy=false;
+let ytVideoId=get("musicYouTubeVideo","");
+function youtubeId(value){const v=String(value||"").trim();if(/^[A-Za-z0-9_-]{11}$/.test(v))return v;try{const u=new URL(v);if(u.hostname.endsWith("youtu.be"))return u.pathname.slice(1).split("/")[0];if(u.hostname.includes("youtube.com")){if(u.searchParams.get("v"))return u.searchParams.get("v");const m=u.pathname.match(/\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})/);if(m)return m[1]}}catch(e){}return ""}
+function loadYouTube(value){const id=youtubeId(value);if(!id){musicNotice="Paste a valid YouTube video link or 11-character video ID.";draw();return}ytVideoId=id;put("musicYouTubeVideo",id);musicNotice="YouTube video loaded. Press play in the official player below.";document.getElementById("audio")?.pause();draw()}
+const musicLiked=()=>get("musicLiked",[]);
+const musicTime=s=>{if(!Number.isFinite(s))return "0:00";return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")};
+const musicEsc=s=>esc(String(s??""));
+function openMusicDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(musicDBName,1);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains("tracks"))db.createObjectStore("tracks",{keyPath:"id"})};r.onsuccess=()=>{musicDB=r.result;resolve(musicDB)};r.onerror=()=>reject(r.error)})}
+function musicStore(mode="readonly"){return musicDB.transaction("tracks",mode).objectStore("tracks")}
+async function refreshMusic(){await openMusicDB();musicTracks=await new Promise((resolve,reject)=>{const r=musicStore().getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)});musicTracks.sort((a,b)=>(b.added||0)-(a.added||0));draw()}
+async function importMusic(files){if(!files?.length)return;try{if(!musicDB)await openMusicDB();for(const file of files){const title=file.name.replace(/\.[^.]+$/ ,"").replace(/[_-]+/g," ").trim();const track={id:crypto.randomUUID(),title,artist:"Local audio",name:file.name,type:file.type,size:file.size,added:Date.now(),blob:file};await new Promise((resolve,reject)=>{const r=musicStore("readwrite").put(track);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}await refreshMusic();musicNotice=files.length+" song(s) added to your library."}catch(e){musicNotice="Could not import files. Check browser storage permissions."}draw()}
+function musicRows(){const q=(musicQuery||"").toLowerCase(),likedOnly=musicView==="liked";return musicTracks.filter(t=>(!likedOnly||musicLiked().includes(t.id))&&(!q||(t.title+" "+t.artist+" "+t.name).toLowerCase().includes(q)))}
+function musicRow(t){const liked=musicLiked().includes(t.id);return `<div class="music-row"><div class="track-icon">♫</div><button class="track-main" data-music-action="play" data-id="${musicEsc(t.id)}"><b>${musicEsc(t.title)}</b><small>${musicEsc(t.artist)} · ${musicEsc(t.sourceLabel||t.name||"Online")}</small></button><button data-music-action="like" data-id="${musicEsc(t.id)}" aria-label="${liked?"Unlike":"Like"}">${liked?"♥":"♡"}</button></div>`}
+function musicOnlineRow(t){const liked=musicLiked().includes(t.id);return `<div class="music-row"><div class="track-icon">${t.art?`<img src="${musicEsc(t.art)}" alt="" style="width:42px;height:42px;object-fit:cover;border-radius:8px">`:"♫"}</div><button class="track-main" data-music-action="play-online" data-id="${musicEsc(t.id)}"><b>${musicEsc(t.title)}</b><small>${musicEsc(t.artist)} · ${musicEsc(t.sourceLabel||"Online")}${t.duration?" · "+musicTime(t.duration):""}</small></button><button data-music-action="like-online" data-id="${musicEsc(t.id)}" aria-label="Like">${liked?"♥":"♡"}</button></div>`}
+function musicStationRow(t){return `<div class="music-row"><div class="track-icon">📻</div><button class="track-main" data-music-action="play-station" data-id="${musicEsc(t.stationuuid)}"><b>${musicEsc(t.name)}</b><small>${musicEsc([t.country,t.language,t.tags].filter(Boolean).join(" · ")||"Radio station")}</small></button><small>${t.bitrate? t.bitrate+" kbps":""}</small></div>`}
+async function musicSearchOnline(q){if(!q.trim())return;musicBusy=true;musicNotice="Searching free online music…";draw();const results=[];const tasks=[(async()=>{const u="https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&entity=song&limit=25";const r=await fetch(u);if(!r.ok)throw Error("Apple search unavailable");const j=await r.json();(j.results||[]).filter(x=>x.previewUrl).forEach(x=>results.push({id:"itunes-"+x.trackId,title:x.trackName,artist:x.artistName,album:x.collectionName,art:x.artworkUrl100, url:x.previewUrl,duration:Math.round((x.trackTimeMillis||0)/1000),source:"iTunes",sourceLabel:"30-second preview · iTunes"}))})(),(async()=>{const u="https://archive.org/advancedsearch.php?q="+encodeURIComponent('mediatype:audio AND (title:"'+q+'" OR creator:"'+q+'")')+"&fl[]=identifier,title,creator,date&rows=12&page=1&output=json";const r=await fetch(u);if(!r.ok)throw Error("Archive search unavailable");const j=await r.json();const docs=j.response?.docs||[];const metas=await Promise.all(docs.slice(0,8).map(async d=>{try{const mr=await fetch("https://archive.org/metadata/"+encodeURIComponent(d.identifier));if(!mr.ok)return null;const m=await mr.json();const f=(m.files||[]).filter(x=>/^(mp3|ogg|m4a|flac|wav)$/i.test(x.format||"")&&x.name&&!x.name.includes("__ia_thumb"));const file=f.find(x=>/mp3/i.test(x.format||""))||f[0];if(!file)return null;return {id:"ia-"+d.identifier+"-"+file.name,title:d.title||file.title||d.identifier,artist:Array.isArray(d.creator)?d.creator.join(", "):(d.creator||"Internet Archive contributor"),url:"https://archive.org/download/"+encodeURIComponent(d.identifier)+"/"+file.name.split("/").map(encodeURIComponent).join("/"),source:"Internet Archive",sourceLabel:"Internet Archive · check item rights",license:m.metadata?.licenseurl||m.metadata?.rights||"See item details",art:"https://archive.org/services/img/"+encodeURIComponent(d.identifier)}}catch(e){return null}}));metas.filter(Boolean).forEach(x=>results.push(x))})()];const settled=await Promise.allSettled(tasks);musicOnline=results;musicBusy=false;musicNotice=results.length?"Results from iTunes previews and Internet Archive recordings. iTunes plays short previews; Archive recordings vary by rights and availability.":"No playable results found. Try another search term.";if(!results.length&&settled.every(x=>x.status==="rejected"))musicNotice="Online search services could not be reached. Check your connection and try again.";draw()}
+async function musicLoadStations(q=""){musicBusy=true;musicNotice="Loading free radio stations…";draw();try{const base="https://all.api.radio-browser.info/json/stations/search?hidebroken=true&limit=35&order=clickcount&reverse=true";const url=q?base+"&name="+encodeURIComponent(q):base;const r=await fetch(url);if(!r.ok)throw Error("Radio directory unavailable");musicStations=(await r.json()).filter(x=>x.url_resolved||x.url).slice(0,35);musicNotice=musicStations.length?"Free live radio streams. Availability depends on each station.":"No stations found."}catch(e){musicNotice="Radio directory is temporarily unavailable. Try again."}musicBusy=false;draw()}
+V.music=()=>{const rows=musicRows();const tabs=[["online","Discover"],["youtube","YouTube"],["radio","Live Radio"],["library","Library ("+musicTracks.length+")"],["liked","♥ Liked ("+musicLiked().length+")"]];let content="";if(musicView==="youtube")content=`<div class="tile" style="--h:5"><h3>▶ Full-length YouTube playback</h3><p>Search on YouTube, copy a video link, then paste it here. Playback stays inside YouTube's official embedded player.</p><form id="youtubeSearch"><input class="field" name="q" type="search" placeholder="Paste YouTube video link or ID" value="${musicEsc(ytVideoId)}"><button class="on">Load video</button></form><button data-music-action="youtube-search">Search songs on YouTube ↗</button></div>${ytVideoId?`<div class="yt-frame"><iframe title="YouTube music player" src="https://www.youtube-nocookie.com/embed/${musicEsc(ytVideoId)}?playsinline=1&rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="music-note">Use the controls inside the YouTube player. Some videos may not allow embedding or may be unavailable in your region.</p>`:`<div class="tile"><h3>How to play a full song</h3><ol><li>Tap Search songs on YouTube.</li><li>Open a song and use Share → Copy link.</li><li>Return here and paste the link above.</li></ol></div>`}`;else if(musicView==="online")content=`<form id="musicSearch"><input class="field" name="q" type="search" placeholder="Search songs, artists…" value="${musicEsc(musicQuery)}"><button class="on">Search</button></form><p class="music-note">Free online catalogue. Archive recordings may be full-length; iTunes results are short previews. Use the YouTube tab for full-length videos.</p>${musicOnline.length?musicOnline.map(musicOnlineRow).join(""):"<div class=\"tile\"><h3>Find music online</h3><p>Search for a song or artist to find playable previews and archive recordings.</p></div>"}`;else if(musicView==="radio")content=`<form id="radioSearch"><input class="field" name="q" type="search" placeholder="Find radio by station name" value="${musicEsc(musicQuery)}"><button class="on">Search stations</button></form>${musicStations.length?musicStations.map(musicStationRow).join(""):"<div class=\"tile\"><h3>Free live radio</h3><p>Browse internet radio stations without an account or API key.</p><button class=\"on\" data-music-action=\"load-radio\">Load stations</button></div>"}`;else content=`${musicRows().length?rows.map(musicRow).join(""):`<div class="tile"><h3>${musicView==="liked"?"No liked songs yet":"Your library is empty"}</h3><p>Save songs from Discover or import audio files from your device.</p><button class="on" data-music-action="import">＋ Add local music</button></div>`}<input type="file" id="musicFiles" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.flac" multiple hidden>`;return `<div class="music-head"><div><h1>Music</h1><p class="music-note">Free online music and live radio</p></div><button class="on" data-music-action="import">＋ Local files</button></div><div class="music-actions">${tabs.map(([v,l])=>`<button class="${musicView===v?"on":""}" data-music-action="view-${v}">${l}</button>`).join("")}</div>${musicNotice?`<p class="music-note">${musicEsc(musicNotice)}</p>`:""}${content}${musicCurrent?`<div class="tile"><h3>Lyrics</h3><button data-music-action="lyrics">Find lyrics for current song</button><div id="lyrics">${musicLyrics?musicEsc(musicLyrics):"Lyrics will appear here when available."}</div></div>`:""}<p class="music-note">Online playback depends on the source host, region and track rights. iTunes results are preview clips, not full songs.</p>`};
+function musicPlayerUI(){const p=document.getElementById("player"),a=document.getElementById("audio");if(!p||!a)return;p.hidden=false;document.body.classList.add("playing");document.getElementById("nowTitle").textContent=musicCurrent?.title||"Nothing playing";document.getElementById("nowArtist").textContent=musicCurrent?.artist||musicCurrent?.name||"";document.getElementById("playPause").textContent=a.paused?"▶":"Ⅱ";}
+async function musicPlayTrack(t){if(!t)return;try{const a=document.getElementById("audio");if(a.dataset.url?.startsWith("blob:"))URL.revokeObjectURL(a.dataset.url);let url=t.url;if(t.blob)url=URL.createObjectURL(t.blob);if(!url)throw Error("No playable URL");a.src=url;a.dataset.url=url;musicCurrent=t;musicLyrics="";musicPlayerUI();await a.play();musicPlayerUI();if(location.hash!=="#music")location.hash="music";else draw()}catch(e){musicNotice="This stream could not be played. The source may be unavailable or block browser playback.";draw()}}
+async function musicPlay(id){const t=musicTracks.find(x=>x.id===id);if(!t)return;musicPlayTrack(t)}
+function musicNext(direction=1){const list=musicView==="online"?musicOnline:musicView==="radio"?musicStations.map(s=>({...s,id:s.stationuuid,url:s.url_resolved||s.url,title:s.name,artist:s.country,sourceLabel:"Live radio"})):musicTracks;if(!list.length)return;let i=list.findIndex(t=>t.id===musicCurrent?.id||t.stationuuid===musicCurrent?.stationuuid);i=musicShuffle&&direction>0?Math.floor(Math.random()*list.length):(i+direction+list.length)%list.length;musicPlayTrack(list[i])}
+async function musicFindLyrics(){if(!musicCurrent)return;musicLyrics="Searching LRCLIB…";draw();try{const u="https://lrclib.net/api/search?q="+encodeURIComponent(musicCurrent.title+" "+musicCurrent.artist),r=await fetch(u),j=await r.json(),v=j.find(x=>x.plainLyrics||x.syncedLyrics);musicLyrics=v?.plainLyrics||v?.syncedLyrics||"No lyrics found."}catch(e){musicLyrics="Lyrics service is unavailable right now."}draw()}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-music-action]");if(!b)return;const action=b.dataset.musicAction,id=b.dataset.id,audio=document.getElementById("audio");if(action==="import"){document.getElementById("musicFiles")?.click();return}if(action==="youtube-search"){const q=prompt("What song or artist do you want to find?");if(q?.trim())window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q.trim()),"_blank","noopener");return}if(action==="play")musicPlay(id);if(action==="play-online"){const t=musicOnline.find(x=>x.id===id);musicPlayTrack(t)}if(action==="play-station"){const t=musicStations.find(x=>x.stationuuid===id);if(t)musicPlayTrack({...t,id:t.stationuuid,title:t.name,artist:t.country,url:t.url_resolved||t.url,sourceLabel:"Live radio"})}if(action==="like"||action==="like-online"){const l=musicLiked();put("musicLiked",l.includes(id)?l.filter(x=>x!==id):[...l,id]);draw()}if(action==="delete"&&confirm("Remove this song from your library?")){if(!musicDB)await openMusicDB();await new Promise(resolve=>{const r=musicStore("readwrite").delete(id);r.onsuccess=resolve;r.onerror=resolve});put("musicLiked",musicLiked().filter(x=>x!==id));await refreshMusic()}if(action.startsWith("view-")){musicView=action.slice(5);musicQuery="";musicNotice="";if(musicView==="radio"&&!musicStations.length)musicLoadStations();else draw()}if(action==="load-radio")musicLoadStations();if(action==="toggle"){if(audio.paused)audio.play().catch(()=>{});else audio.pause();musicPlayerUI()}if(action==="next")musicNext(1);if(action==="prev")musicNext(-1);if(action==="shuffle"){musicShuffle=!musicShuffle;b.style.opacity=musicShuffle?"1":".55"}if(action==="repeat"){musicRepeat=!musicRepeat;b.style.opacity=musicRepeat?"1":".55"}if(action==="close"){audio.pause();document.getElementById("player").hidden=true;document.body.classList.remove("playing")}if(action==="lyrics")musicFindLyrics()});
+document.addEventListener("change",e=>{if(e.target.id==="musicFiles")importMusic(e.target.files);if(e.target.id==="seek"){const a=document.getElementById("audio");if(a.duration)a.currentTime=(+e.target.value/1000)*a.duration}});
+document.addEventListener("submit",e=>{if(e.target.id==="youtubeSearch"){e.preventDefault();loadYouTube(e.target.q.value)}if(e.target.id==="musicSearch"){e.preventDefault();musicQuery=e.target.q.value.trim();musicSearchOnline(musicQuery)}if(e.target.id==="radioSearch"){e.preventDefault();musicQuery=e.target.q.value.trim();musicLoadStations(musicQuery)}});
+const musicAudio=document.getElementById("audio");musicAudio.addEventListener("play",musicPlayerUI);musicAudio.addEventListener("pause",()=>{const b=document.getElementById("playPause");if(b)b.textContent="▶"});musicAudio.addEventListener("timeupdate",()=>{const a=musicAudio;if(!Number.isFinite(a.duration)||!a.duration)return;const seek=document.getElementById("seek"),elapsed=document.getElementById("elapsed"),duration=document.getElementById("duration");if(seek)seek.value=Math.round(a.currentTime/a.duration*1000);if(elapsed)elapsed.textContent=musicTime(a.currentTime);if(duration)duration.textContent=musicTime(a.duration)});musicAudio.addEventListener("ended",()=>{if(musicRepeat){musicAudio.currentTime=0;musicAudio.play().catch(()=>{})}else musicNext(1)});
+refreshMusic().catch(()=>{musicNotice="Local library storage is unavailable; online music may still work.";draw()});
+</script>
+
+</body></html>
