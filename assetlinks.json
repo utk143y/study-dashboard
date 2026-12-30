@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.utksem5.twa",
+        "sha256_cert_fingerprints": ["79:8A:1F:F8:AC:9A:9F:3C:CC:E5:E4:F3:C8:DB:C9:8E:48:CE:A3:05:6F:C8:16:48:5A:4E:59:7C:05:CA:B3:39"]
+      }
+    }]
